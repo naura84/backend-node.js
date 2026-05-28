@@ -1,120 +1,156 @@
-# backend-node.js# 
+# 📡 REST API — Library & Academic Management
 
-## Les JSON import/export sont dans le fichier seed-library
+> Production-grade Node.js REST API with advanced MongoDB aggregations,
+> covering 3 business domains: library, academic and commercial.
 
-API Système de Gestion Mixte (Bibliothèque & Académique)
+![Node.js](https://img.shields.io/badge/Node.js-16+-339933?logo=node.js)
+![Express](https://img.shields.io/badge/Express-4.x-000000?logo=express)
+![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb)
+![Mongoose](https://img.shields.io/badge/Mongoose-ODM-880000)
 
-## Présentation du sujet
-Ce projet est une API REST développée avec **Node.js**, **Express** et **MongoDB**. Elle propose une solution backend complète pour gérer trois secteurs d'activité :
-1.  **Gestion de Bibliothèque** : Administration des auteurs, livres, éditeurs et articles.
-2.  **Gestion Académique** : Suivi des étudiants et de leur affectation dans des classes.
-3.  **Gestion Commerciale** : Système de commandes avec calcul dynamique des montants et statistiques de dépenses par utilisateur.
+## ✨ Key Features
 
-Le projet met l'accent sur l'utilisation avancée des relations NoSQL, la validation de données et les opérations d'agrégation complexes.
-
----
-
-## Architecture du Projet
-Le projet suit l'architecture **MVC (Modèle-Vue-Contrôleur)** pour une séparation claire de la logique :
-
-* **`models/`** : Définit les schémas Mongoose (Book, Author, Student, Order, etc.).
-* **`controllers/`** : Contient la logique métier (calculs, agrégations).
-* **`routes/`** : Définit les points d'entrée de l'API et les lie aux contrôleurs.
-* **`middlewares/`** : Gère les erreurs (404 et 500) et la sécurité.
-* **`index.js`** : Point d'entrée principal qui initialise le serveur et la base de données.
+- 🏗️ Clean MVC architecture (Models / Controllers / Routes / Middlewares)
+- 🔍 Advanced search with pagination and filters
+- 📊 Complex MongoDB aggregations ($lookup, $group, $sort)
+- 💰 Dynamic price calculation server-side
+- 📈 Per-user spending statistics & top authors analytics
+- 🛡️ Centralized error handling (404, 500)
 
 ---
 
-## Modèle des données
-Les relations sont gérées par **références (`ObjectId`)** pour permettre une intégrité des données optimale :
+## 1. Overview
 
-* **Book** : Titre, ISBN, Prix, Auteurs (ref), Éditeur (ref), Catégories (ref).
-* **Student** : Nom, Âge, Classe (ref).
-* **Order** : Utilisateur (ref), Articles (liste de livres + quantités), Montant calculé, Statut.
-* **Class** : Nom de la classe, Niveau, Professeur.
-* **User** : Nom et Email (pour les statistiques de commande).
+This project is a REST API built with **Node.js**, **Express** and **MongoDB**. It supports three business domains:
 
-## 4. Exemples d’appels API
+1. Library management: authors, books, publishers, categories, and articles.
+2. Academic management: students, classes, and student-class relationships.
+3. Commercial management: orders, user spending, and statistical reporting.
 
-### Gestion Académique
-* **POST** `/api/students` : Inscrire un nouvel étudiant.
-    ```json
-    { "name": "Jean Dupont", "age": 22, "class_id": "ID_DE_LA_CLASSE" }
-    ```
-* **GET** `/api/students/details` : Récupère la liste des étudiants avec les détails complets de leur classe via une agrégation `$lookup`.
-
-### Bibliothèque & Recherche
-* **GET** `/api/books?search=miserables` : Recherche textuelle de livres par titre ou résumé avec pagination.
-* **GET** `/api/books/stats/top-authors` : Agrégation identifiant les 5 auteurs ayant le plus grand catalogue.
-
-### Commandes & Statistiques
-* **POST** `/api/orders` : Créer une commande. Le serveur récupère automatiquement le prix des livres en base pour calculer le `amount`.
-    ```json
-    {
-      "userId": "ID_USER",
-      "items": [{ "bookId": "ID_BOOK", "quantity": 2 }]
-    }
-    ```
-* **GET** `/api/orders/stats` : Agrégation affichant pour chaque utilisateur son nom, le nombre total de commandes et le montant total dépensé.
+The API emphasizes advanced NoSQL relationships, data validation, and powerful aggregation pipelines.
 
 ---
 
-## Description des Routes & Appels API
+## 2. Project Structure
 
-### 1. Gestion des Étudiants 
-* **POST** `/api/students` : Créer un étudiant (vérifie si la classe existe).
-* **GET** `/api/students` : Liste simple de tous les étudiants.
-* **GET** `/api/students/details` : **Agrégation** qui fusionne les données de l'étudiant avec les détails complets de sa classe.
+The application follows an MVC pattern for clear responsibility separation:
 
-### 2. Gestion des Livres et Auteurs
-* **POST** `/api/authors` : Création d'un auteur avec validation des champs.
-* **GET** `/api/books` : Recherche avancée avec pagination et filtres.
-* **GET** `/api/books/stats/top-authors` : **Agrégation** identifiant les 5 auteurs ayant écrit le plus de livres.
-
-### 3. Gestion des Commandes
-* **POST** `/api/orders` : Création d'une commande (le prix total est calculé automatiquement en consultant le prix unitaire des livres en base).
-* **GET** `/api/orders` : Liste des commandes avec filtrage possible par `userId`.
-* **GET** `/api/orders/stats` : **Agrégation avancée** affichant par utilisateur le montant total dépensé et l'historique de ses commandes.
-
-### 4. Articles de Blog et Auteurs
-* **POST** `/api/articles` : Publier un nouvel article contenant un titre, un contenu, une date de publication et un auteur.
-* **GET** `/api/articles` : Obtenir tous les articles, triés par date décroissante.
-* **GET** `/api/articles` : **Agrégation avancée** Afficher les articles accompagnés des infos complètes de l’auteur (nom, bio), puis regrouper les articles par auteur pour calculer le nombre total de publications.
+- `models/` — Mongoose schemas for Book, Author, Order, Student, Class, User, Article, etc.
+- `controllers/` — Business logic, aggregation queries, and calculation handlers.
+- `routes/` — API endpoints mapped to controller methods.
+- `middlewares/` — Error handling and request-level middleware.
+- `index.js` — Main entry point that boots the server and connects to MongoDB.
 
 ---
 
-## Instructions d'installation
+## 3. Data Model
 
-### Prérequis
-* **Node.js** (v16 ou supérieur)
-* **MongoDB** (Instance locale ou cluster MongoDB Atlas)
+Data relationships mostly rely on Mongoose references (`ObjectId`) to keep the model normalized and consistent.
 
-### Procédure
-1.  **Cloner le projet** :
-    ```bash
-    git clone 'https://github.com/naura84/backend-node.git'
-    cd backend-node
-    ```
+- `Book` — title, ISBN, price, authors, publisher, categories.
+- `Student` — name, age, class reference.
+- `Order` — user reference, book items, calculated amount, status.
+- `Class` — name, level, teacher.
+- `User` — name, email, order spending stats.
+- `Article` — title, content, published date, author reference.
 
-2.  **Installer les dépendances** :
-    ```bash
-    npm install
-    ```
+---
 
-3.  **Configurer l'environnement** :
-    Créez un fichier `.env` à la racine et renseignez vos identifiants :
-    ```env
-    PORT=3000
-    MONGO_URI=mongodb+srv://<user>:<password>@cluster.mongodb.net/ma_base
-    ```
+## 4. API Examples
 
-4.  **Lancer l'application** :
-    ```bash
-    # Mode production
-    npm start
+### 4.1 Academic Management
 
-    # Mode développement (avec redémarrage automatique)
-    npm run dev
-    ```
+- `POST /api/students` — Create a new student.
 
-L'API est maintenant accessible sur `http://localhost:3000`.
+```json
+{ "name": "John Doe", "age": 22, "class_id": "CLASS_ID" }
+```
+
+- `GET /api/students/details` — Retrieve students with full class details using `$lookup`.
+
+### 4.2 Library Search
+
+- `GET /api/books?search=miserables` — Search books by title or summary with pagination.
+- `GET /api/books/stats/top-authors` — Return the top 5 authors by book count.
+
+### 4.3 Orders & Statistics
+
+- `POST /api/orders` — Create an order with server-side price lookup.
+
+```json
+{
+  "userId": "USER_ID",
+  "items": [{ "bookId": "BOOK_ID", "quantity": 2 }]
+}
+```
+
+- `GET /api/orders/stats` — Aggregate total spending and order counts per user.
+
+---
+
+## 5. Main Routes
+
+### 5.1 Students
+
+- `POST /api/students` — Create a student and validate the class.
+- `GET /api/students` — List all students.
+- `GET /api/students/details` — Aggregate student records with class info.
+
+### 5.2 Books and Authors
+
+- `POST /api/authors` — Create a new author.
+- `GET /api/books` — Search books with filters and pagination.
+- `GET /api/books/stats/top-authors` — Aggregate top authors by published books.
+
+### 5.3 Orders
+
+- `POST /api/orders` — Create an order and calculate total amount from book prices.
+- `GET /api/orders` — List orders with optional `userId` filtering.
+- `GET /api/orders/stats` — Aggregate spending totals per user.
+
+### 5.4 Articles
+
+- `POST /api/articles` — Publish an article with title, body, date, and author.
+- `GET /api/articles` — Retrieve all articles sorted by date.
+- `GET /api/articles` — Aggregate articles with author details and publication counts.
+
+---
+
+## 6. Installation
+
+### Prerequisites
+
+- Node.js v16 or higher
+- MongoDB local instance or MongoDB Atlas cluster
+
+### Setup
+
+1. Clone the repository:
+
+```bash
+git clone https://github.com/naura84/backend-node.git
+cd backend-node
+```
+
+2. Install dependencies:
+
+```bash
+npm install
+```
+
+3. Create a `.env` file at the project root:
+
+```env
+PORT=3000
+MONGO_URI=mongodb+srv://<user>:<password>@cluster.mongodb.net/your_database
+```
+
+4. Start the application:
+
+```bash
+npm start
+# or for development
+npm run dev
+```
+
+The API will be available at `http://localhost:3000`.
